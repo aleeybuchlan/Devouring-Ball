@@ -475,10 +475,10 @@ body.boss-mode #bossSkills{display:flex!important}
       <div class="notice-kicker">GAME UPDATE · VERSION A4.9</div>
       <h2 id="noticeTitle">版本更新公告</h2>
       <p class="notice-sub">本次更新内容 · 吞噬球 A4.9</p>
-      <div class="notice-item"><span class="notice-icon">🧭</span><div><b>隐藏支线武器定位</b>开启深海隐藏支线后，屏幕边缘会出现方向箭头，持续指向生物武器；靠近后可按提示完成3秒融合。</div></div>
-      <div class="notice-item"><span class="notice-icon">💚</span><div><b>Boss能量块改为生命补给</b>每收集5个能量块恢复1点生命值，不再发放反弹次数；生命已满时不会超过生命上限。</div></div>
+      <div class="notice-item"><span class="notice-icon">🔫</span><div><b>深海生物枪械</b>隐藏支线需在枪械范围内连续停留10秒，并抵御干扰；成功融合后永久解锁，电脑鼠标瞄准射击，手机自动瞄准自动射击。</div></div><div class="notice-item"><span class="notice-icon">🪙</span><div><b>枪械永久升级</b>商店可用500金币升级射速或伤害，基础射速每秒1发，射速升级后每秒增加1发。</div></div>
+      <div class="notice-item"><span class="notice-icon">🩸</span><div><b>生命危险反馈</b>生命降低后角落出现污渍，低于一半降低亮度，低于五分之一进入灰度；回血后反馈消退。</div></div>
       <div class="notice-item"><span class="notice-icon">🌌</span><div><b>深海背景升级</b>重做深海光束、远景巨型生物轮廓、荧光海流与Boss深渊竞技场氛围。</div></div>
-      <div class="notice-item"><span class="notice-icon">📜</span><div><b>公告版本同步</b>当前版本明确显示A4.9，并保留A4.7至A4.0的历史更新档案。</div></div>
+      <div class="notice-item"><span class="notice-icon">🦑</span><div><b>触手与开局成长</b>普通阶段触手每3秒拉取附近较小球；Boss阶段触手转为拦截弹幕。开局新增环绕小球，帮助尽快升到二级。</div></div><div class="notice-item"><span class="notice-icon">🪙</span><div><b>通关奖励</b>Boss碎片回收期间保持正常移动速度；通关时最终数值除以3兑换金币。</div></div>
       <div class="notice-history">
         <div class="history-row"><b>A4.9</b>隐藏武器方向箭头；Boss能量块每5个恢复1点生命；深海背景升级；公告同步。</div>
         <div class="history-row"><b>A4.7</b>第二次升级必出隐藏支线；移动端浮动摇杆；HUD缩小；Boss激光伤害流程修复。</div>
@@ -1081,6 +1081,7 @@ function start(){
   running=true;ended=false;postEliteRecovery=false;
   $('message').style.display='none';
   spawnSet();
+  for(let k=0;k<14;k++){const a=k*Math.PI*2/14,d=radius(score)*2.25;const n=rand(1.5,2.8);balls.push({_id:'starter-'+k+'-'+Math.random().toString(36).slice(2),x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,n,r:radius(n),type:'normal',vx:0,vy:0,phase:rand(0,6.28)});}
   last=performance.now();
   raf=requestAnimationFrame(loop);
   updateHud();
@@ -1332,7 +1333,7 @@ function update(dt){
   }
 
   if(postEliteRecovery){
-    recoveryTimer=Math.max(0,recoveryTimer-dt);move(dt);const magnetRange=radius(score)*(1.7+(profile.upgrades.recovery||0)*.22);
+    camShake=0;recoveryTimer=Math.max(0,recoveryTimer-dt);move(dt);const magnetRange=radius(score)*(1.7+(profile.upgrades.recovery||0)*.22);
     for(const sh of bossShards){if(sh.collected)continue;const dx=x-sh.x,dy=y-sh.y,d=Math.hypot(dx,dy)||1;if(d<magnetRange){const pull=clamp((magnetRange-d)/magnetRange,0,1);sh.vx+=dx/d*(180+pull*440)*dt;sh.vy+=dy/d*(180+pull*440)*dt;}sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.vx*=Math.pow(.35,dt);sh.vy*=Math.pow(.35,dt);sh.rot+=sh.spin*dt;if(d<radius(score)+sh.r+9){sh.collected=true;if(sh.kind==='gem'){recoveryGems++;addFxRing(sh.x,sh.y,'#83cfff',36,.3,3);}else recoveryGold+=Math.floor(sh.value*(1+(profile.upgrades.recovery||0)*.08));for(let k=0;k<4;k++)particles.push({x:sh.x,y:sh.y,vx:rand(-35,35),vy:rand(-55,20),t:.3,life:.3,r:2,color:sh.kind==='gem'?'#8ed7ff':'#ffd56b'});}}
     bossShards=bossShards.filter(sh=>!sh.collected);particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.5,dt);p.vy=p.vy*Math.pow(.6,dt)+18*dt;p.t-=dt;});particles=particles.filter(p=>p.t>0);fxRings.forEach(r=>{r.t-=dt;r.r+=(r.maxR-r.r)*Math.min(1,dt*12)});fxRings=fxRings.filter(r=>r.t>0);
     if(bossShards.length===0||recoveryTimer<=0){finish(true);return;}if(toastT>0)toastT-=dt;updateHud();return;
@@ -2300,7 +2301,7 @@ function draw(){
     ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-10,-10);ctx.lineTo(-6,0);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.restore();
     ctx.save();ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#cffff6';ctx.shadowColor='#001a20';ctx.shadowBlur=5;
-    ctx.fillText('生物武器 · 距离 '+Math.round(dist),ax,ay-17);ctx.restore();
+    ctx.fillText('生物武器 · 保持10秒 · '+Math.round(dist),ax,ay-17);ctx.restore();
   }
 
   if(playerHitFlash>0&&!dying){const f=clamp(playerHitFlash/.48,0,1);ctx.save();const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.12,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'rgba(255,20,55,0)');g.addColorStop(.62,'rgba(255,12,48,'+(f*.08)+')');g.addColorStop(1,'rgba(255,0,36,'+(f*.52)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalAlpha=f*.8;ctx.strokeStyle='#ffb4c2';ctx.lineWidth=3;ctx.strokeRect(5,5,W-10,H-10);ctx.restore();}
