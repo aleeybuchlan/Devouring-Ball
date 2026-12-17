@@ -812,7 +812,7 @@ function updateHud(){
   $('reflect').textContent=reflectCharges;
   $('defense').textContent=upgrades.defense?'已进化':'未进化';
   if($('influenceStatus'))$('influenceStatus').textContent=!upgrades.influence?'未解锁':influenceCD>0?influenceCD.toFixed(1)+'秒':'就绪';
-  if($('dashStatus'))$('dashStatus').textContent=dashCD>0?dashCD.toFixed(1)+'秒':'就绪';
+  if($('dashStatus'))$('dashStatus').textContent=dashCD>0?dashCD.toFixed(1)+'秒':'就绪';if($('dashStatusBoss'))$('dashStatusBoss').textContent=dashCD>0?dashCD.toFixed(1)+'秒':'就绪';
   if($('bossTentacleStatus'))$('bossTentacleStatus').textContent=bossTentacleCD>0?bossTentacleCD.toFixed(1)+'s':'就绪';if($('bossPulseStatus'))$('bossPulseStatus').textContent=bossPulseCD>0?bossPulseCD.toFixed(1)+'s':'就绪';if($('bossReflectStatus'))$('bossReflectStatus').textContent=reflectPulseCD>0?reflectPulseCD.toFixed(1)+'s':'就绪';
   $('speed').textContent=speedT>0?speedT.toFixed(0)+'秒':'就绪';
   $('shield').textContent=shieldT>0?shieldT.toFixed(0)+'秒':'就绪';
@@ -1413,8 +1413,8 @@ function update(dt){
     let tx=targetBall?targetBall.x:x,ty=targetBall?targetBall.y:y;
     let dx=tx-f.x,dy=ty-f.y,dd=Math.hypot(dx,dy)||1,spd=targetBall?145:115;
     f.vx+=(dx/dd*spd-f.vx)*dt*2.2;f.vy+=(dy/dd*spd-f.vy)*dt*2.2;
-    f.x=clamp(f.x+f.vx*dt,f.r,worldW()-f.r);
-    f.y=clamp(f.y+f.vy*dt,f.r,worldH()-f.r);
+    f.x=bossArenaActive?clamp(f.x+f.vx*dt,f.r,worldW()-f.r):f.x+f.vx*dt;
+    f.y=bossArenaActive?clamp(f.y+f.vy*dt,f.r,worldH()-f.r):f.y+f.vy*dt;
     for(let b of balls){
       if(!b.dead&&b.n<f.n*.98&&Math.hypot(b.x-f.x,b.y-f.y)<f.r+b.r*.72){
         f.n+=Math.max(2,b.n*.14);f.r=radius(f.n);b.dead=true;
