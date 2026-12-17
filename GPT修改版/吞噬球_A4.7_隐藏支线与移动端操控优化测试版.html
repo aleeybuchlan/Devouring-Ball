@@ -1440,9 +1440,6 @@ function update(dt){
           if(devInvincible){L.life=0;invulnT=.18;continue;}
           if(shellBlocks>0){shellBlocks=0;shellRegenT=4.5;invulnT=.65;damageFlash=.18;playerHitFlash=.35;camShake=.55;L.life=0;shieldBreakBurst(x,y);say('格挡值吸收了激光！4.5秒后恢复');continue;}
           // 灼烧只负责视觉反馈；Boss 命中仍按普通受击流程扣除基础生命。
-          invulnT=1.65;damageFlash=.42;playerHitFlash=.48;camShake=.95;
-          const incoming=Math.hypot(L.vx,L.vy)||1;vx-=L.vx/incoming*245;vy-=L.vy/incoming*245;
-          L.life=0;
           lives=Math.max(0,lives-1);runLivesLost++;
           invulnT=1.65;damageFlash=.42;playerHitFlash=.48;camShake=.95;
           const incoming=Math.hypot(L.vx,L.vy)||1;vx-=L.vx/incoming*245;vy-=L.vy/incoming*245;
