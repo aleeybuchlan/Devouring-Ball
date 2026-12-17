@@ -1348,8 +1348,8 @@ function update(dt){
           if(shieldHitCooldown<=0){
             let dx=b.x-x,dy=b.y-y,dist=Math.hypot(dx,dy)||1,ax=dx/dist,ay=dy/dist;
             b.vx=ax*(b.type==='elite'?560:470);b.vy=ay*(b.type==='elite'?560:470);
-            b.x=clamp(x+ax*(b.r+radius(score)+24),b.r,worldW()-b.r);
-            b.y=clamp(y+ay*(b.r+radius(score)+24),b.r,worldH()-b.r);
+            b.x=bossArenaActive?clamp(x+ax*(b.r+radius(score)+24),b.r,worldW()-b.r):x+ax*(b.r+radius(score)+24);
+            b.y=bossArenaActive?clamp(y+ay*(b.r+radius(score)+24),b.r,worldH()-b.r):y+ay*(b.r+radius(score)+24);
             shieldHitCooldown=.9;shieldFlash=.28;shieldT=Math.max(0,shieldT-.35);
             shieldBreakBurst(x+ax*(radius(score)+8),y+ay*(radius(score)+8));
             for(let j=0;j<18;j++){
