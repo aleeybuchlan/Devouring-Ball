@@ -588,7 +588,7 @@ body.boss-mode #bossSkills{display:flex!important}
           </div>
           <div class="shop-card" style="border-color:#58dcca">
             <div class="shop-icon">🔫</div><div class="shop-name">深海生物枪械</div>
-            <div class="shop-desc">永久获得后可升级。射速 Lv.${profile.upgrades.gunRate||0} · 伤害 Lv.${profile.upgrades.gunDamage||0}<br>射速升级500金币：每秒多射1发；伤害升级500金币。</div>
+            <div class="shop-desc">永久获得后可升级。初始射速每秒1发；每次射速升级增加每秒1发。<br>射速升级500金币：每秒多射1发；伤害升级500金币。</div>
             <button class="buy" id="gunRateUpgrade">升级射速 · 500金币</button>
             <button class="buy" id="gunDamageUpgrade">升级伤害 · 500金币</button>
           </div>
@@ -1867,12 +1867,12 @@ function draw(){
     if(b.devour>0){ctx.rotate(Math.atan2(y-b.y,x-b.x));ctx.scale(1+b.devour*.95,1-b.devour*.42)}
     let color=b.type==='elite'?'#7d245f':b.type==='chaser'?'#ff627d':b.type==='runner'?'#f4c76b':'#6e9fff';
     if(b.type==='elite'){
-      const shell=ctx.createRadialGradient(-b.r*.34,-b.r*.42,b.r*.05,0,0,b.r*1.12);shell.addColorStop(0,'#ffd2ef');shell.addColorStop(.16,'#b34b91');shell.addColorStop(.48,'#54204f');shell.addColorStop(.82,'#1a102c');shell.addColorStop(1,'#080817');
-      ctx.fillStyle='#ff4b9b';ctx.globalAlpha=.2;ctx.shadowColor='#ff287f';ctx.shadowBlur=isMobile?8:20;ctx.beginPath();ctx.arc(0,0,b.r+12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;
+      const phase=b.phase||1,phasePink=phase===1,phaseBlue=phase===2,hi=phasePink?'#ffd2ef':phaseBlue?'#c9f4ff':'#ffd0d0',mid=phasePink?'#b34b91':phaseBlue?'#3e83b5':'#b52c35',dark=phasePink?'#54204f':phaseBlue?'#163a61':'#54151d';const shell=ctx.createRadialGradient(-b.r*.34,-b.r*.42,b.r*.05,0,0,b.r*1.12);shell.addColorStop(0,hi);shell.addColorStop(.16,mid);shell.addColorStop(.48,dark);shell.addColorStop(.82,'#1a102c');shell.addColorStop(1,'#080817');
+      ctx.fillStyle=phasePink?'#ff4b9b':phaseBlue?'#4bbcff':'#ff3434';ctx.globalAlpha=.2;ctx.shadowColor=phasePink?'#ff287f':phaseBlue?'#2e9dff':'#ff2424';ctx.shadowBlur=isMobile?8:20;ctx.beginPath();ctx.arc(0,0,b.r+12,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;
       ctx.fillStyle=shell;ctx.beginPath();ctx.arc(0,0,b.r,b.r?0:0,Math.PI*2);ctx.fill();
       ctx.save();ctx.rotate(performance.now()/1700);for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.save();ctx.rotate(a);ctx.fillStyle=k%2?'#8f3478':'#d56aa7';ctx.strokeStyle='#ffaddb';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(b.r*.72,-b.r*.16);ctx.lineTo(b.r+Math.max(8,b.r*.22),0);ctx.lineTo(b.r*.7,b.r*.2);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}ctx.restore();
-      ctx.fillStyle='#ff9ccf';ctx.shadowColor='#ff3d91';ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(-b.r*.28,-b.r*.12,b.r*.13,b.r*.2,-.25,0,Math.PI*2);ctx.ellipse(b.r*.28,-b.r*.12,b.r*.13,b.r*.2,.25,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff4fa';ctx.beginPath();ctx.arc(-b.r*.28,-b.r*.12,Math.max(2,b.r*.055),0,Math.PI*2);ctx.arc(b.r*.28,-b.r*.12,Math.max(2,b.r*.055),0,Math.PI*2);ctx.fill();
-      ctx.strokeStyle='#f3a2d0';ctx.lineWidth=Math.max(2,b.r*.055);ctx.beginPath();ctx.arc(0,0,b.r*.82,.18,Math.PI-.18);ctx.stroke();
+      ctx.fillStyle=phasePink?'#ff9ccf':phaseBlue?'#9de8ff':'#ff8585';ctx.shadowColor=phasePink?'#ff3d91':phaseBlue?'#42baff':'#ff2c2c';ctx.shadowBlur=10;ctx.beginPath();ctx.ellipse(-b.r*.28,-b.r*.12,b.r*.13,b.r*.2,-.25,0,Math.PI*2);ctx.ellipse(b.r*.28,-b.r*.12,b.r*.13,b.r*.2,.25,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=phasePink?'#fff4fa':phaseBlue?'#e5fbff':'#ff3030';ctx.beginPath();ctx.arc(-b.r*.28,-b.r*.12,Math.max(2,b.r*.055),0,Math.PI*2);ctx.arc(b.r*.28,-b.r*.12,Math.max(2,b.r*.055),0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=phasePink?'#f3a2d0':phaseBlue?'#8bdcff':'#ff7777';ctx.lineWidth=Math.max(2,b.r*.055);ctx.beginPath();ctx.arc(0,0,b.r*.82,.18,Math.PI-.18);ctx.stroke();if(phase>=2){ctx.save();ctx.strokeStyle=phase===2?'#143c68':'#5a080d';ctx.lineWidth=Math.max(2.5,b.r*.075);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-b.r*.48,-b.r*.32);ctx.lineTo(-b.r*.12,-b.r*.2);ctx.moveTo(b.r*.48,-b.r*.32);ctx.lineTo(b.r*.12,-b.r*.2);ctx.stroke();ctx.restore();}
       if(performance.now()<(b.hitFlashUntil||0)){ctx.globalAlpha=.68;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,b.r*.94,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,b.r+7,0,Math.PI*2);ctx.stroke();}
     }else{
       ctx.fillStyle=color;ctx.globalAlpha=.18;ctx.beginPath();ctx.ellipse(0,0,b.r+5,b.r+5,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(0,0,b.r,b.r,0,0,7);ctx.fill();
