@@ -719,7 +719,7 @@ function updateHud(){
   $('stage').textContent=stage();
   $('lives').textContent=Array.from({length:Math.max(3,lives)},(_,i)=>i<lives?'●':'○').join(' ');
   $('lives').style.color=lives===3?'#7ce8ce':lives===2?'#ffd166':'#ff6688';
-  $('energy').textContent=energyCount+'/5';
+  $('energy').textContent=bossArenaActive?'自由攻击':energyCount+'/5';
   $('reflect').textContent=reflectCharges;
   $('defense').textContent=upgrades.defense?'已进化':'未进化';
   if($('influenceStatus'))$('influenceStatus').textContent=!upgrades.influence?'未解锁':influenceCD>0?influenceCD.toFixed(1)+'秒':'就绪';
@@ -771,7 +771,7 @@ function chooseEvolution(kind){
     say('分裂进化 Lv.'+upgradeRanks.split+'！毒液触须强化');
   }
   evolutionOpen=false;$('evolution').style.display='none';
-  if(level===5&&!eliteSpawned){splitUnlocked=true;clearFieldForElite();spawnBall('elite');eliteIntroBall=balls[balls.length-1];eliteIntroT=3.8;eliteSpawned=true;camZoomExtra=1;say('深渊竞技场开启！精英怪登场');}
+  if(level===5&&!eliteSpawned){splitUnlocked=true;clearFieldForElite();spawnBall('elite');eliteIntroBall=balls[balls.length-1];eliteIntroBall.x=x+Math.min(230,W*.34);eliteIntroBall.y=y;eliteIntroBall.vx=eliteIntroBall.vy=0;eliteEntity=eliteIntroBall;eliteIntroT=3.8;eliteSpawned=true;camZoomExtra=1;say('深渊竞技场开启！精英怪登场');}
   spawnSet();running=true;last=performance.now();raf=requestAnimationFrame(loop);updateHud();
 }
 document.querySelectorAll('.evo-card').forEach(b=>b.addEventListener('click',()=>chooseEvolution(b.dataset.upgrade)));
@@ -1075,7 +1075,7 @@ function update(dt){
   }
   dangerBall=null;
   invulnT=Math.max(0,invulnT-dt);
-  influenceCD=Math.max(0,influenceCD-dt);dashCD=Math.max(0,dashCD-dt);
+  influenceCD=Math.max(0,influenceCD-dt);dashCD=Math.max(0,dashCD-dt);bossTentacleCD=Math.max(0,bossTentacleCD-dt);bossPulseCD=Math.max(0,bossPulseCD-dt);reflectPulseCD=Math.max(0,reflectPulseCD-dt);
   damageFlash=Math.max(0,damageFlash-dt);
   eliteIntroT=Math.max(0,eliteIntroT-dt);
   if(eliteIntroT<=0)eliteIntroBall=null;
@@ -1508,6 +1508,7 @@ function draw(){
       ctx.lineWidth=b.type==='elite'?4:2;
       ctx.beginPath();ctx.arc(0,0,b.r+4,0,7);ctx.stroke();
       if(b.type==='elite'){
+        if(b.phase>=2){const pulse=1+Math.sin(performance.now()/85)*.045;ctx.scale(pulse,pulse);ctx.shadowColor=b.phase===3?'#ff3e70':'#bd65ff';ctx.shadowBlur=isMobile?5:16;ctx.strokeStyle=b.phase===3?'#ff6486':'#c58aff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,b.r+8,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;}
         ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';
         ctx.fillText('精英',0,-b.r-9);
         // HP bar
