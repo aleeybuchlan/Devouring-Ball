@@ -586,6 +586,12 @@ body.boss-mode #bossSkills{display:flex!important}
             <div class="shop-desc">提前标记精英怪位置</div>
             <button class="buy sold" data-shop="detector" data-currency="gold" data-price="999999">已售罄</button>
           </div>
+          <div class="shop-card" style="border-color:#58dcca">
+            <div class="shop-icon">🔫</div><div class="shop-name">深海生物枪械</div>
+            <div class="shop-desc">永久获得后可升级。射速 Lv.${profile.upgrades.gunRate||0} · 伤害 Lv.${profile.upgrades.gunDamage||0}<br>射速升级500金币：每秒多射1发；伤害升级500金币。</div>
+            <button class="buy" id="gunRateUpgrade">升级射速 · 500金币</button>
+            <button class="buy" id="gunDamageUpgrade">升级伤害 · 500金币</button>
+          </div>
         </div>
       </section>
 
@@ -770,6 +776,9 @@ function refreshMeta(){renderProfile();renderShop();renderSkins();renderUpgrades
 function buyShop(btn){const id=btn.dataset.shop;if(id==='detector')return;const price=+btn.dataset.price,cur=btn.dataset.currency;if(profile[cur]<price){say(cur==='gold'?'金币不足！':'钻石不足！');return;}if(!confirm(`确定花费 ${price} ${cur==='gold'?'金币':'钻石'} 购买${btn.closest('.shop-card').querySelector('.shop-name').textContent}？`))return;profile[cur]-=price;profile.inventory[id]=(profile.inventory[id]||0)+1;saveGame();refreshMeta();say('购买成功，已放入背包！');}
 function buyUpgrade(row){const id=row.dataset.upgrade,d=upgradeDefs[id],lv=profile.upgrades[id]||0;if(lv>=d.max)return;const price=upgradeCost(id);if(profile[d.currency]<price){say(d.currency==='gold'?'金币不足！':'钻石不足！');return;}if(!confirm(`确定升级「${d.name}」到 Lv.${lv+1}？`))return;profile[d.currency]-=price;profile.upgrades[id]=lv+1;saveGame();refreshMeta();say(d.name+'升级成功！');}
 document.querySelectorAll('[data-shop]').forEach(b=>b.addEventListener('click',()=>buyShop(b)));
+function buyGunUpgrade(which){if(!profile.gunOwned){say('先完成隐藏支线获取生物枪械');return;}if(profile.gold<500){say('金币不足！');return;}profile.gold-=500;const key=which==='rate'?'gunRate':'gunDamage';profile.upgrades[key]=(profile.upgrades[key]||0)+1;saveGame();refreshMeta();say(which==='rate'?'射速升级成功！当前每秒 '+(1+profile.upgrades.gunRate)+' 发':'枪械伤害升级成功！');}
+if($('gunRateUpgrade'))$('gunRateUpgrade').onclick=()=>buyGunUpgrade('rate');
+if($('gunDamageUpgrade'))$('gunDamageUpgrade').onclick=()=>buyGunUpgrade('damage');
 document.querySelectorAll('.up-row[data-upgrade]').forEach(row=>{const button=row.querySelector('.up-btn');if(button)button.addEventListener('click',()=>buyUpgrade(row));});
 document.querySelectorAll('[data-skin]').forEach(card=>card.addEventListener('click',()=>{const id=card.dataset.skin;if(!profile.ownedSkins.includes(id)){const prices={purple:['gems',180],ice:['gems',240],venom:['gold',8800]};if(id==='gold'){if(profile.bestLevel<5){say('需要先达到第5关才能解锁黄金圣辉！');return;} }else{const [cur,cost]=prices[id];if(profile[cur]<cost){say(cur==='gems'?'钻石不足！':'金币不足！');return;}if(!confirm(`确定花费 ${cost} ${cur==='gems'?'钻石':'金币'} 解锁该皮肤？`))return;profile[cur]-=cost;}profile.ownedSkins.push(id);}profile.equippedSkin=id;saveGame();refreshMeta();say('已装备 '+skinPalette[id].name); }));
 const tabs=document.querySelectorAll('#homeTabs .tab'),panels=document.querySelectorAll('.home-panel');
@@ -1285,7 +1294,7 @@ function hitEliteWithLaser(laser,elite){
 function update(dt){
   if(branchWeapon){branchWeapon.spin+=dt*1.8;weaponInterferenceClock-=dt;if(weaponInterferenceClock<=0){weaponInterferenceClock=rand(4,6);const a=rand(0,Math.PI*2),d=rand(190,280);spawnBall('chaser');const intr=balls[balls.length-1];intr.x=branchWeapon.x+Math.cos(a)*d;intr.y=branchWeapon.y+Math.sin(a)*d;intr.n=Math.max(score+3,Math.floor(score*1.18));intr.r=radius(intr.n);}const near=Math.hypot(x-branchWeapon.x,y-branchWeapon.y)<radius(score)+85;if(near){branchWeapon.t+=dt;$('weaponHint').style.display='block';$('weaponHint').textContent='保持在生物武器范围内 '+Math.min(10,branchWeapon.t).toFixed(1)+' / 10.0秒';if(branchWeapon.t>=10){profile.branchCleared=true;profile.gunOwned=true;saveGame();weaponMaxAmmo=Math.max(8,Math.floor(score/10));weaponAmmo=weaponMaxAmmo;weaponReload=0;branchWeapon=null;branchActive=false;$('weaponHint').style.display='none';$('weaponBtn').style.display='block';say('生物枪械永久融合！可在商店升级');}}else{branchWeapon.t=Math.max(0,branchWeapon.t-dt*.35);$('weaponHint').style.display='none';}}
   weaponFireCD=Math.max(0,weaponFireCD-dt);tentacleShotT=Math.max(0,tentacleShotT-dt);if(profile.gunOwned){weaponMaxAmmo=Math.max(8,Math.floor(score/10));if(weaponAmmo>weaponMaxAmmo)weaponAmmo=weaponMaxAmmo;if(isMobile&&weaponReload<=0&&weaponFireCD<=0)firePlayerGun();}if(weaponReload>0){weaponReload=Math.max(0,weaponReload-dt);if(weaponReload===0){weaponAmmo=weaponMaxAmmo;say('生物武器重新展开，弹药已装填');}}
-  for(const p of weaponProjectiles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;for(const b of balls){if(b.dead||p.hit)continue;if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+5){b.n=Math.max(1,b.n-p.damage);b.r=radius(b.n);p.hit=true;addFxRing(p.x,p.y,'#70ffe4',24,.22,2);}}if(bossArenaActive&&eliteEntity&&!eliteEntity.dead&&!p.hit&&Math.hypot(p.x-eliteEntity.x,p.y-eliteEntity.y)<eliteEntity.r+8){eliteEntity.n=Math.max(1,eliteEntity.n-p.damage);eliteEntity.r=radius(eliteEntity.n);p.hit=true;addFxRing(p.x,p.y,'#70ffe4',24,.22,2);}}
+  for(const p of weaponProjectiles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;for(const b of balls){if(b.dead||p.hit)continue;if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+5){b.n=Math.max(1,b.n-p.damage);b.r=radius(b.n);p.hit=true;addFxRing(p.x,p.y,'#70ffe4',24,.22,2);}}if(bossArenaActive&&eliteEntity&&!eliteEntity.dead&&!p.hit&&Math.hypot(p.x-eliteEntity.x,p.y-eliteEntity.y)<eliteEntity.r+8){eliteEntity.hp=Math.max(0,eliteEntity.hp-p.damage);eliteTrailHp=eliteEntity.hp;p.hit=true;addFxRing(p.x,p.y,'#70ffe4',24,.22,2);if(eliteEntity.hp<=0)hitEliteWithLaser({life:0,damage:0},eliteEntity);}}
   weaponProjectiles=weaponProjectiles.filter(p=>p.life>0&&!p.hit);if(weaponAmmo<=0&&weaponMaxAmmo>0&&weaponReload<=0){weaponReload=5;weaponFireCD=5;say('弹药耗尽，生物武器正在蓄能换弹！');}
   if(blinkGlowT>0)blinkGlowT=Math.max(0,blinkGlowT-dt);if(reflectPulseT>0)reflectPulseT=Math.max(0,reflectPulseT-dt);if(playerHitFlash>0)playerHitFlash=Math.max(0,playerHitFlash-dt);
   if(dying){
@@ -1594,18 +1603,20 @@ function update(dt){
   // ===== 毒液触手：待机缩回，CD结束后突然伸出；每击固定削减数值 =====
   if(drone&&!eliteDefeated){
     drone.fireCD=Math.max(0,drone.fireCD-dt);
+    if(bossArenaActive){drone.x+=(x-drone.x)*Math.min(1,dt*8);drone.y+=(y-drone.y)*Math.min(1,dt*8);drone.extendT=Math.max(0,(drone.extendT||0)-dt);if(drone.fireCD<=0){let intercepted=false;for(const L of lasers){if(L.fromElite&&Math.hypot(L.x-x,L.y-y)<radius(score)+105){L.life=0;intercepted=true;addFxRing(L.x,L.y,'#a6eaff',26,.24,3);}}if(intercepted){drone.extendT=.3;drone.fireCD=3;say('触手拦截弹幕！');}}}
+
     let targetEnemy=null,best=Infinity;
-    for(const b of balls){if(b.dead||b.type==='runner'||(b.type!=='normal'&&b.type!=='chaser'))continue;let d=Math.hypot(b.x-drone.x,b.y-drone.y);if(d<best){best=d;targetEnemy=b;}}
+    for(const b of balls){if(b.dead||b.n>=score*.98)continue;let d=Math.hypot(b.x-x,b.y-y);if(d<Math.min(165,radius(score)*2.6)&&d<best){best=d;targetEnemy=b;}}
     let aimX=targetEnemy?targetEnemy.x-x:lastDirX,aimY=targetEnemy?targetEnemy.y-y:lastDirY,aimLen=Math.hypot(aimX,aimY)||1;aimX/=aimLen;aimY/=aimLen;
     const tetherDist=radius(score)+34,wantX=x+aimX*tetherDist,wantY=y+aimY*tetherDist;
     drone.x+=(wantX-drone.x)*Math.min(1,dt*7);drone.y+=(wantY-drone.y)*Math.min(1,dt*7);
     drone.extendT=Math.max(0,(drone.extendT||0)-dt);
     drone.attackPhase=drone.fireCD<=0&&targetEnemy?1:0;
-    if(targetEnemy&&drone.fireCD<=0){
+    if(targetEnemy&&drone.fireCD<=0&&!bossArenaActive){
       drone.extendT=.34;
       const damage=drone.attackDamage||5;
       targetEnemy.n=Math.max(0,targetEnemy.n-damage);targetEnemy.r=radius(targetEnemy.n);
-      drone.fireCD=drone.attackCD||2;
+      drone.fireCD=3;
       lasers.push({x:drone.x,y:drone.y,vx:targetEnemy.x-drone.x,vy:targetEnemy.y-drone.y,life:.22,maxLife:.22,fromDrone:true,slash:true,w:5,target:targetEnemy});
       venomImpactBurst(targetEnemy.x,targetEnemy.y);
       camShake=.18;
