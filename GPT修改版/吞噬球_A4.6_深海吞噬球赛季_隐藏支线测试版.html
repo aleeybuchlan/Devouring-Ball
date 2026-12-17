@@ -927,8 +927,8 @@ function levelCheck(){
 function chooseEvolution(kind){
   if(!evolutionOpen)return;
   upgradeRanks[kind]=(upgradeRanks[kind]||0)+1;upgrades[kind]=true;
-  const branchOdds=[.15,.30,.45,.60];if(level<5&&!branchOffered&&Math.random()<(branchOdds[Math.min(3,level-1)]||.60)){branchOffered=true;branchActive=true;say('发现深海未知信号！隐藏支线已开启');}
-  if(level===5&&!branchOffered){branchOffered=true;$('branchChoice').style.display='flex';running=false;return;}
+  const branchOdds=[.15,.30,.45,.60];if(level<5&&!branchOffered&&Math.random()<(branchOdds[Math.min(3,level-1)]||.60)){branchOffered=true;branchActive=true;spawnBranchWeapon();say('发现深海未知信号！隐藏支线已开启');}
+  if(level===5){branchOffered=true;$('branchChoice').style.display='flex';}
   const mutationPool={defense:[()=>runBonus.defense+=.08,()=>runBonus.speed+=.035,()=>runBonus.influence+=.45],speed:[()=>runBonus.speed+=.055,()=>runBonus.defense+=.04,()=>runBonus.tentacleHaste+=.08],influence:[()=>runBonus.influence+=.7,()=>runBonus.speed+=.03,()=>runBonus.defense+=.05],split:[()=>runBonus.tentacleDamage+=1,()=>runBonus.tentacleHaste+=.12,()=>runBonus.speed+=.03]};const mutationNames={defense:['硬化外壳','敏捷反应','精神延展'],speed:['超频推进','轻型装甲','触手预热'],influence:['精神共鸣','神经加速','韧性强化'],split:['毒液浓缩','瞬发神经','轻盈核心']};const mi=Math.floor(Math.random()*3);mutationPool[kind][mi]();say('进化突变：'+mutationNames[kind][mi]+'！');
   if(kind==='speed')say('加速度进化 Lv.'+upgradeRanks.speed+'！基础速度进一步提升');
   else if(kind==='defense')say('防御升级 Lv.'+upgradeRanks.defense+'！抵挡概率提升');
@@ -950,8 +950,8 @@ function chooseEvolution(kind){
 }
 document.querySelectorAll('.evo-card').forEach(b=>b.addEventListener('click',()=>chooseEvolution(b.dataset.upgrade)));
 
-$('branchYes').onclick=()=>{$('branchChoice').style.display='none';branchActive=true;spawnBranchWeapon();running=true;last=performance.now();raf=requestAnimationFrame(loop);say('隐藏支线开启：寻找深海生物武器');};
-$('branchNo').onclick=()=>{$('branchChoice').style.display='none';branchActive=false;running=true;last=performance.now();raf=requestAnimationFrame(loop);say('暂不探索隐藏支线');};
+$('branchYes').onclick=()=>{$('branchChoice').style.display='none';branchActive=true;if(!branchWeapon)spawnBranchWeapon();say('隐藏支线开启：寻找深海生物武器');};
+$('branchNo').onclick=()=>{$('branchChoice').style.display='none';branchActive=false;branchWeapon=null;$('weaponHint').style.display='none';say('暂不探索隐藏支线');};
 function spawnBranchWeapon(){const a=rand(0,Math.PI*2),d=rand(Math.max(W,H)*1.1,Math.max(W,H)*1.8);branchWeapon={x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,t:0,spin:0};}
 function activate(k){
   if(!running)return;
@@ -1867,6 +1867,7 @@ function draw(){
   if(reflectPulseT>0){ctx.save();ctx.globalAlpha=reflectPulseT/.22;ctx.strokeStyle='#9efcff';ctx.lineWidth=7;ctx.shadowColor='#67eaff';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(x,y,radius(score)+40+(1-reflectPulseT/.22)*75,0,Math.PI*2);ctx.stroke();ctx.restore();}
   // Expanding impact / shield-fracture rings
   for(const w of levelWaves){const p=clamp(w.t/w.life,0,1),alpha=Math.pow(1-p,.8);ctx.save();ctx.globalAlpha=alpha*.82;ctx.strokeStyle='#66ffe1';ctx.shadowColor='#22ffd0';ctx.shadowBlur=isMobile?10:24;ctx.lineWidth=3.5*(1-p)+1.2;ctx.beginPath();const steps=112;for(let i=0;i<=steps;i++){const a=i/steps*Math.PI*2,und=Math.sin(a*9+w.t*13)*Math.sin(a*4-w.t*8)*Math.min(1,p*5)*7,rr=w.r+und,px=w.x+Math.cos(a)*rr,py=w.y+Math.sin(a)*rr;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.stroke();ctx.globalAlpha=alpha*.35;ctx.lineWidth=1.4;ctx.strokeStyle='#e0fff8';ctx.beginPath();for(let i=0;i<=steps;i++){const a=i/steps*Math.PI*2,rr=w.r-9+Math.sin(a*9+w.t*13)*Math.sin(a*4-w.t*8)*Math.min(1,p*5)*5,px=w.x+Math.cos(a)*rr,py=w.y+Math.sin(a)*rr;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.closePath();ctx.stroke();ctx.restore();}
+  if(tentacleShotT>0){ctx.save();const a=Math.atan2(lastDirY,lastDirX),len=radius(score)+Math.sin((.32-tentacleShotT)/.32*Math.PI)*72;ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle='#7dffe6';ctx.shadowColor='#43ffe0';ctx.shadowBlur=12;ctx.lineWidth=Math.max(3,radius(score)*.09);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(radius(score)*.55,0);ctx.quadraticCurveTo(len*.75,-10,len,0);ctx.stroke();ctx.restore();}
   if(branchWeapon){ctx.save();ctx.translate(branchWeapon.x,branchWeapon.y);ctx.rotate(branchWeapon.spin);ctx.shadowColor='#55ffe0';ctx.shadowBlur=22;ctx.fillStyle='#3fffd4';ctx.strokeStyle='#c4fff4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-22);ctx.quadraticCurveTo(18,-8,9,12);ctx.lineTo(0,19);ctx.lineTo(-9,12);ctx.quadraticCurveTo(-18,-8,0,-22);ctx.fill();ctx.stroke();ctx.restore();}
   for(const p of weaponProjectiles){ctx.save();ctx.fillStyle='#7dffe6';ctx.shadowColor='#42ffe0';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();ctx.restore();}
   for(const r of fxRings){
