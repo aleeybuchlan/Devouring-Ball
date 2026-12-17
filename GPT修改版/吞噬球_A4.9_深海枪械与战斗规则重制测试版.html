@@ -1756,6 +1756,7 @@ function draw(){
   }
   ctx.translate(-camX,-camY);
 
+  if(portalMapActive){const pg=ctx.createLinearGradient(0,0,worldW(),worldH());pg.addColorStop(0,'#092b42');pg.addColorStop(.5,'#06152b');pg.addColorStop(1,'#160d32');ctx.fillStyle=pg;ctx.fillRect(0,0,worldW(),worldH());ctx.strokeStyle='#43d9d0';ctx.globalAlpha=.28;ctx.lineWidth=12;ctx.strokeRect(18,18,worldW()-36,worldH()-36);ctx.globalAlpha=1;for(let z=0;z<9;z++){const px=worldW()*.1+z*worldW()*.1,py=worldH()*.5+Math.sin(seaT+z)*worldH()*.2;ctx.fillStyle='rgba(66,255,226,.12)';ctx.beginPath();ctx.arc(px,py,22+z%3*9,0,Math.PI*2);ctx.fill();}}
   // 深渊竞技场：使用与常规关卡相同的完整世界矩形，不再缩成小圆盘。
   if(bossArenaActive){
     ctx.save();const abyss=ctx.createLinearGradient(0,0,worldW(),worldH());abyss.addColorStop(0,'#06263b');abyss.addColorStop(.48,'#09172e');abyss.addColorStop(1,'#160d2b');ctx.fillStyle=abyss;ctx.fillRect(0,0,worldW(),worldH());ctx.beginPath();ctx.rect(0,0,worldW(),worldH());ctx.clip();
@@ -1775,6 +1776,8 @@ function draw(){
     for(let gy=Math.floor(top/step)*step;gy<=bottom+step;gy+=step){ctx.beginPath();ctx.moveTo(left-100,gy);ctx.lineTo(right+100,gy);ctx.stroke();}
     ctx.restore();
   }
+  if(portalPoint){ctx.save();ctx.translate(portalPoint.x,portalPoint.y);const pulse=1+Math.sin(performance.now()*.004)*.08;ctx.scale(pulse,pulse);ctx.shadowColor='#55ffe6';ctx.shadowBlur=28;ctx.strokeStyle='#9dfff2';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,0,34,58,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='rgba(40,220,190,.22)';ctx.beginPath();ctx.ellipse(0,0,25,49,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d5fff8';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText(portalMapActive?'返回':'传送门',0,-72);ctx.restore();}
+  if(portalGun){ctx.save();ctx.translate(portalGun.x,portalGun.y);ctx.rotate(Math.sin(performance.now()*.002)*.1);ctx.shadowColor='#5bffe3';ctx.shadowBlur=22;ctx.fillStyle='#153d49';ctx.strokeStyle='#a3fff0';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-27,-11);ctx.lineTo(22,-11);ctx.lineTo(35,0);ctx.lineTo(22,11);ctx.lineTo(-27,11);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#5bffe3';ctx.fillRect(-7,-5,23,10);ctx.fillStyle='#bafff4';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('生物枪械',0,-28);ctx.restore();}
   // 普通地图质量碎片：青绿色晶体小块，带轻微浮动和旋转。
   if(!bossArenaActive){
     for(const f of massFragments){
@@ -2287,7 +2290,7 @@ function draw(){
   }
 
   // A4.9：隐藏支线武器方向提示，固定绘制在屏幕边缘，不受世界镜头缩放影响。
-  if(branchActive&&portalPoint&&!dying){
+  if(portalPoint&&!dying){
     const dx=portalPoint.x-x,dy=portalPoint.y-y,dist=Math.hypot(dx,dy)||1;
     const sx=dx*zoom,sy=dy*zoom,cx=W/2,cy=H/2;
     const margin=Math.max(34,Math.min(52,Math.min(W,H)*.12));
