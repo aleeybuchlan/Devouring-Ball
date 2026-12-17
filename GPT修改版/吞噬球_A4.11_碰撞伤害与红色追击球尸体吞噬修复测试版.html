@@ -1499,7 +1499,8 @@ function update(dt){
   if(eliteEntity&&!eliteEntity.dead&&bossArenaActive){const e=eliteEntity,dd=Math.hypot(x-e.x,y-e.y)||1;if(dd<radius(score)+e.r+12&&e.contactCD<=0){e.hp=Math.max(0,e.hp-.1);e.contactCD=.32;eliteTrailHp=Math.max(e.hp,eliteTrailHp);bossHitFeedback(e,'#a9ffe9');venomImpactBurst((x+e.x)/2,(y+e.y)/2);say('近身打击！Boss -0.1 HP');if(e.hp<=0)hitEliteWithLaser({life:0,damage:0},e);}if(e.contactCD>0)e.contactCD=Math.max(0,e.contactCD-dt);}
   // ===== Balls AI & collision =====
   for(let b of balls){
-    if(b.dead||b.corpse)continue;
+    if(b.dead)continue;
+    if(b.corpse){const corpseDist=Math.hypot(x-b.x,y-b.y)||1;if(b.type==='chaser'&&corpseDist<radius(score)+b.r){const gained=Math.max(2,b.n*(postElitePhase?.07:.23))*activeGrowthBoost*(1+(profile.upgrades.devour||0)*.04);score+=gained;devourAcc+=postElitePhase?Math.min(3,Math.max(1,levelNeed(level)*.025)):gained;runDevours++;eatPulse=.22;comboCount++;comboT=2.4;b.dead=true;addFxRing(b.x,b.y,'#ff718b',Math.max(28,b.r+18),.34,3);say('吞噬红色追击球残骸！');}continue;}
     let dx=x-b.x,dy=y-b.y,d=Math.hypot(dx,dy)||1;
     if(b.type==='chaser'||b.type==='elite'){
       if(b.type==='chaser'&&b.disoriented>0){b.disoriented=Math.max(0,b.disoriented-dt);b.vx*=Math.pow(.3,dt);b.vy*=Math.pow(.3,dt);if(bossArenaActive){b.x=clamp(b.x+b.vx*dt,b.r,worldW()-b.r);b.y=clamp(b.y+b.vy*dt,b.r,worldH()-b.r);}else{b.x+=b.vx*dt;b.y+=b.vy*dt;}continue;}
