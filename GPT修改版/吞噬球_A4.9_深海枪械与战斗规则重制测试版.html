@@ -727,7 +727,7 @@ const CONTROL_LAYOUT_KEY='devouring_ball_control_layout_v1';
 let massFragments=[],fragmentClock=0;
 let shieldT=0,shieldCD=0,magnetCD=0,shieldHitCooldown=0,shieldFlash=0,speedT=0,magnetT=0,splitT=0,splitCooldown=0,splitUnlocked=false;
 let eatPulse=0,comboCount=0,comboT=0,levelProgress=0,spawnClock=0,skillClock=0,energyClock=0;
-let seasonId='deep-sea-devouring',branchChance=0,branchOffered=false,branchActive=false,branchWeapon=null,weaponCharge=0,weaponAmmo=0,weaponMaxAmmo=0,weaponReload=0,weaponFireCD=0,weaponProjectiles=[],tentacleShotT=0,weaponAim={x:1,y:0},weaponInterferenceClock=0;
+let seasonId='deep-sea-devouring',branchChance=0,branchOffered=false,branchActive=false,branchWeapon=null,weaponCharge=0,weaponAmmo=0,weaponMaxAmmo=0,weaponReload=0,weaponFireCD=0,weaponProjectiles=[],tentacleShotT=0,weaponAim={x:1,y:0},weaponInterferenceClock=0,portalMapActive=false,portalPoint=null,portalReturnPoint=null,portalGun=null;
 let toast='',toastT=0,camZoomExtra=1,camShake=0,levelShockwaveT=0,levelWaves=[],levelWaveSerial=0;
 let energyCount=0,reflectCharges=0;
 let devourAcc=0; // 本关累计吞噬量（增量升级用）
@@ -904,7 +904,7 @@ function updateHud(){
   $('stage').textContent=stage();
   $('lives').textContent=Array.from({length:Math.max(3,lives)},(_,i)=>i<lives?'●':'○').join(' ');
   $('lives').style.color=lives===3?'#7ce8ce':lives===2?'#ffd166':'#ff6688';
-  if($('weaponBtn'))$('weaponBtn').textContent=weaponReload>0?'蓄能 '+weaponReload.toFixed(1):'发射 '+weaponAmmo+'/'+weaponMaxAmmo;
+  if($('weaponBtn'))$('weaponBtn').textContent=weaponReload>0?'换弹 '+weaponReload.toFixed(1)+'s':'发射 '+weaponAmmo+'/'+weaponMaxAmmo;
   if($('shellBar'))$('shellBar').innerHTML='<i class="shell '+(shellBlocks>0?'on':'')+'"></i>';
   if($('guardTimer'))$('guardTimer').textContent=shellBlocks>0?'已就绪':shellRegenT.toFixed(1)+'秒恢复';
   if($('hpBar'))$('hpBar').innerHTML=Array.from({length:maxLives},(_,i)=>'<i class="hp-seg '+(i<lives?'on':'')+'"></i>').join('');
@@ -952,7 +952,7 @@ function chooseEvolution(kind){
   if(!evolutionOpen)return;
   upgradeRanks[kind]=(upgradeRanks[kind]||0)+1;upgrades[kind]=true;
   const branchOdds=[.15,.30,.45,.60];const branchGuaranteed=level===2;if(!profile.branchCleared&&level<5&&!branchOffered&&(branchGuaranteed||Math.random()<(branchOdds[Math.min(3,level-1)]||.60))){branchOffered=true;branchActive=true;spawnBranchWeapon();say(branchGuaranteed?'第二次升级必定触发！隐藏支线已开启':'发现深海未知信号！隐藏支线已开启');}
-  if(level===5){branchOffered=true;$('branchChoice').style.display='flex';}
+  /* A4.10：取消旧的支线弹窗，传送门由世界地图实体承载。 */
   const mutationPool={defense:[()=>runBonus.defense+=.08,()=>runBonus.speed+=.035,()=>runBonus.influence+=.45],speed:[()=>runBonus.speed+=.055,()=>runBonus.defense+=.04,()=>runBonus.tentacleHaste+=.08],influence:[()=>runBonus.influence+=.7,()=>runBonus.speed+=.03,()=>runBonus.defense+=.05],split:[()=>runBonus.tentacleDamage+=1,()=>runBonus.tentacleHaste+=.12,()=>runBonus.speed+=.03]};const mutationNames={defense:['硬化外壳','敏捷反应','精神延展'],speed:['超频推进','轻型装甲','触手预热'],influence:['精神共鸣','神经加速','韧性强化'],split:['毒液浓缩','瞬发神经','轻盈核心']};const mi=Math.floor(Math.random()*3);mutationPool[kind][mi]();say('进化突变：'+mutationNames[kind][mi]+'！');
   if(kind==='speed')say('加速度进化 Lv.'+upgradeRanks.speed+'！基础速度进一步提升');
   else if(kind==='defense')say('防御升级 Lv.'+upgradeRanks.defense+'！抵挡概率提升');
@@ -1293,7 +1293,7 @@ function hitEliteWithLaser(laser,elite){
 }
 
 function update(dt){
-  if(branchWeapon){branchWeapon.spin+=dt*1.8;weaponInterferenceClock-=dt;if(weaponInterferenceClock<=0){weaponInterferenceClock=rand(4,6);const a=rand(0,Math.PI*2),d=rand(190,280);spawnBall('chaser');const intr=balls[balls.length-1];intr.x=branchWeapon.x+Math.cos(a)*d;intr.y=branchWeapon.y+Math.sin(a)*d;intr.n=Math.max(score+3,Math.floor(score*1.18));intr.r=radius(intr.n);}const near=Math.hypot(x-branchWeapon.x,y-branchWeapon.y)<radius(score)+85;if(near){branchWeapon.t+=dt;$('weaponHint').style.display='block';$('weaponHint').textContent='保持在生物武器范围内 '+Math.min(10,branchWeapon.t).toFixed(1)+' / 10.0秒';if(branchWeapon.t>=10){profile.branchCleared=true;profile.gunOwned=true;saveGame();weaponMaxAmmo=Math.max(8,Math.floor(score/10));weaponAmmo=weaponMaxAmmo;weaponReload=0;branchWeapon=null;branchActive=false;$('weaponHint').style.display='none';$('weaponBtn').style.display='block';say('生物枪械永久融合！可在商店升级');}}else{branchWeapon.t=Math.max(0,branchWeapon.t-dt*.35);$('weaponHint').style.display='none';}}
+  if(!portalPoint&&!portalMapActive&&!profile.gunOwned){portalPoint={x:x+W*.72,y:y-H*.25};branchActive=true;}if(portalMapActive&&portalGun){portalGun.spin+=dt*1.5;if(Math.hypot(x-portalGun.x,y-portalGun.y)<radius(score)+42){profile.branchCleared=true;profile.gunOwned=true;saveGame();weaponMaxAmmo=Math.max(8,Math.floor(score/10));weaponAmmo=weaponMaxAmmo;weaponReload=0;portalGun=null;portalMapActive=false;portalPoint=portalReturnPoint;portalReturnPoint=null;branchActive=false;$('weaponBtn').style.display='block';say('生物枪械已永久解锁！');}}if(portalPoint&&!portalMapActive&&Math.hypot(x-portalPoint.x,y-portalPoint.y)<radius(score)+45){portalReturnPoint={x:portalPoint.x,y:portalPoint.y};portalMapActive=true;portalGun={x:x+W*.28,y:y};x=x-W*.12;y=y;vx=vy=0;balls=[];for(let q=0;q<8;q++){const a=q*Math.PI/4;const bx=x+Math.cos(a)*W*.36,by=y+Math.sin(a)*H*.3,n=Math.max(3,score*.8);balls.push({_id:'portal-guard-'+q,x:bx,y:by,n,r:radius(n),type:q%3===0?'chaser':'normal',vx:0,vy:0,phase:rand(0,6.28)});}portalGun={x:x+W*.3,y:y-H*.12,spin:0};portalPoint={x:x-W*.32,y:y+H*.22};say('进入深海遗迹：寻找生物枪械！');}
   weaponFireCD=Math.max(0,weaponFireCD-dt);tentacleShotT=Math.max(0,tentacleShotT-dt);if(profile.gunOwned){weaponMaxAmmo=Math.max(8,Math.floor(score/10));if(weaponAmmo>weaponMaxAmmo)weaponAmmo=weaponMaxAmmo;if(isMobile&&weaponReload<=0&&weaponFireCD<=0)firePlayerGun();}if(weaponReload>0){weaponReload=Math.max(0,weaponReload-dt);if(weaponReload===0){weaponAmmo=weaponMaxAmmo;say('生物武器重新展开，弹药已装填');}}
   for(const p of weaponProjectiles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;for(const b of balls){if(b.dead||p.hit)continue;if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+5){b.n=Math.max(1,b.n-p.damage);b.r=radius(b.n);p.hit=true;addFxRing(p.x,p.y,'#70ffe4',24,.22,2);}}if(bossArenaActive&&eliteEntity&&!eliteEntity.dead&&!p.hit&&Math.hypot(p.x-eliteEntity.x,p.y-eliteEntity.y)<eliteEntity.r+8){eliteEntity.hp=Math.max(0,eliteEntity.hp-p.damage);eliteTrailHp=eliteEntity.hp;p.hit=true;addFxRing(p.x,p.y,'#70ffe4',24,.22,2);if(eliteEntity.hp<=0)hitEliteWithLaser({life:0,damage:0},eliteEntity);}}
   weaponProjectiles=weaponProjectiles.filter(p=>p.life>0&&!p.hit);if(weaponAmmo<=0&&weaponMaxAmmo>0&&weaponReload<=0){weaponReload=5;weaponFireCD=5;say('弹药耗尽，生物武器正在蓄能换弹！');}
@@ -1614,15 +1614,12 @@ function update(dt){
     drone.extendT=Math.max(0,(drone.extendT||0)-dt);
     drone.attackPhase=drone.fireCD<=0&&targetEnemy?1:0;
     if(targetEnemy&&drone.fireCD<=0&&!bossArenaActive){
-      drone.extendT=.34;
-      const damage=drone.attackDamage||5;
-      targetEnemy.n=Math.max(0,targetEnemy.n-damage);targetEnemy.r=radius(targetEnemy.n);
-      drone.fireCD=3;
-      lasers.push({x:drone.x,y:drone.y,vx:targetEnemy.x-drone.x,vy:targetEnemy.y-drone.y,life:.22,maxLife:.22,fromDrone:true,slash:true,w:5,target:targetEnemy});
-      venomImpactBurst(targetEnemy.x,targetEnemy.y);
-      camShake=.18;
-      if(targetEnemy.n<=0){targetEnemy.dead=true;delete drone.hp[targetEnemy._id];for(let q=0;q<9;q++){let a=rand(0,Math.PI*2);particles.push({x:targetEnemy.x,y:targetEnemy.y,vx:Math.cos(a)*rand(40,140),vy:Math.sin(a)*rand(40,140),t:.48,life:.48,r:rand(2,5),rot:a,spin:2,color:'#bd8cff'});}}
-      else say('触手命中：-'+damage+' 数值');
+      drone.extendT=.38;drone.fireCD=3;
+      const dx=targetEnemy.x-x,dy=targetEnemy.y-y,d=Math.hypot(dx,dy)||1;
+      targetEnemy.vx=(targetEnemy.vx||0)+(dx/d)*430;targetEnemy.vy=(targetEnemy.vy||0)+(dy/d)*430;
+      lasers.push({x:drone.x,y:drone.y,vx:dx,vy:dy,life:.2,maxLife:.2,fromDrone:true,slash:true,w:7,target:targetEnemy});
+      addFxRing(targetEnemy.x,targetEnemy.y,'#8dfff0',Math.max(24,targetEnemy.r+18),.28,3);
+      say('触手弹开敌人！');
     }
   }
 
@@ -2290,8 +2287,8 @@ function draw(){
   }
 
   // A4.9：隐藏支线武器方向提示，固定绘制在屏幕边缘，不受世界镜头缩放影响。
-  if(branchActive&&branchWeapon&&!dying){
-    const dx=branchWeapon.x-x,dy=branchWeapon.y-y,dist=Math.hypot(dx,dy)||1;
+  if(branchActive&&portalPoint&&!dying){
+    const dx=portalPoint.x-x,dy=portalPoint.y-y,dist=Math.hypot(dx,dy)||1;
     const sx=dx*zoom,sy=dy*zoom,cx=W/2,cy=H/2;
     const margin=Math.max(34,Math.min(52,Math.min(W,H)*.12));
     const scale=Math.min(1,(W/2-margin)/Math.max(1,Math.abs(sx)),(H/2-margin)/Math.max(1,Math.abs(sy)));
@@ -2301,7 +2298,7 @@ function draw(){
     ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-10,-10);ctx.lineTo(-6,0);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.restore();
     ctx.save();ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#cffff6';ctx.shadowColor='#001a20';ctx.shadowBlur=5;
-    ctx.fillText('生物武器 · 保持10秒 · '+Math.round(dist),ax,ay-17);ctx.restore();
+    ctx.fillText(portalMapActive?'返回传送门 · '+Math.round(dist):'深海传送门 · '+Math.round(dist),ax,ay-17);ctx.restore();
   }
 
   if(playerHitFlash>0&&!dying){const f=clamp(playerHitFlash/.48,0,1);ctx.save();const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.12,W/2,H/2,Math.max(W,H)*.72);g.addColorStop(0,'rgba(255,20,55,0)');g.addColorStop(.62,'rgba(255,12,48,'+(f*.08)+')');g.addColorStop(1,'rgba(255,0,36,'+(f*.52)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.globalAlpha=f*.8;ctx.strokeStyle='#ffb4c2';ctx.lineWidth=3;ctx.strokeRect(5,5,W-10,H-10);ctx.restore();}
