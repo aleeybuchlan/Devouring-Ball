@@ -1,0 +1,19 @@
+{
+  "name": "吞噬球 A4.0",
+  "short_name": "吞噬球",
+  "description": "吞噬球 A4.0 开发者通道与自定义操控测试版",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#080d1b",
+  "theme_color": "#080d1b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
