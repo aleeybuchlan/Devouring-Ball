@@ -2280,8 +2280,8 @@ function releaseJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joyX=j
 window.addEventListener('pointerup',releaseJoy);
 window.addEventListener('pointercancel',releaseJoy);
 // 移动端支持在左侧战场任意位置按下并临时生成摇杆；拖出圆盘仍持续响应。
-const arena=$('arena');
-arena.addEventListener('pointerdown',e=>{if(!isMobile||joyPointer!==null||e.target.closest('button')||e.target.closest('#evolution')||e.target.closest('#branchChoice')||e.target.closest('#bossBriefing'))return;const ar=arena.getBoundingClientRect();if(e.clientX>ar.left+ar.width*.68)return;e.preventDefault();touching=false;target=null;joyPointer=e.pointerId;joy.style.left=(e.clientX-ar.left)+'px';joy.style.top=(e.clientY-ar.top)+'px';joy.style.right='auto';joy.style.bottom='auto';joy.style.transform='translate(-50%,-50%)';joy.style.opacity='.82';joy.setPointerCapture(e.pointerId);setJoy(e);},{passive:false});
+const arenaJoyZone=$('arena');
+arenaJoyZone.addEventListener('pointerdown',e=>{if(!isMobile||joyPointer!==null||e.target.closest('button')||e.target.closest('#evolution')||e.target.closest('#branchChoice')||e.target.closest('#bossBriefing'))return;const ar=arenaJoyZone.getBoundingClientRect();if(e.clientX>ar.left+ar.width*.68)return;e.preventDefault();touching=false;target=null;joyPointer=e.pointerId;joy.style.left=(e.clientX-ar.left)+'px';joy.style.top=(e.clientY-ar.top)+'px';joy.style.right='auto';joy.style.bottom='auto';joy.style.transform='translate(-50%,-50%)';joy.style.opacity='.82';arenaJoyZone.setPointerCapture(e.pointerId);setJoy(e);},{passive:false});
 function restoreFloatingJoy(){joy.style.left='12px';joy.style.top='auto';joy.style.right='auto';joy.style.bottom='12px';joy.style.transform='none';joy.style.opacity='1';}
 const oldReleaseJoy=releaseJoy;
 releaseJoy=function(e){const active=joyPointer===e.pointerId;oldReleaseJoy(e);if(active)restoreFloatingJoy();};
