@@ -1280,7 +1280,7 @@ function update(dt){
   earlyGraceT=Math.max(0,earlyGraceT-dt);
   invulnT=Math.max(0,invulnT-dt);
   influenceCD=Math.max(0,influenceCD-dt);dashCD=Math.max(0,dashCD-dt);bossTentacleCD=Math.max(0,bossTentacleCD-dt);bossPulseCD=Math.max(0,bossPulseCD-dt);reflectPulseCD=Math.max(0,reflectPulseCD-dt);
-  if(devMode){influenceCD=dashCD=bossTentacleCD=bossPulseCD=reflectPulseCD=splitCooldown=0;}
+  if(devMode){influenceCD=dashCD=bossTentacleCD=bossPulseCD=reflectPulseCD=splitCooldown=shieldCD=magnetCD=0;}
   damageFlash=Math.max(0,damageFlash-dt);
   eliteIntroT=Math.max(0,eliteIntroT-dt);
   if(eliteIntroT<=0)eliteIntroBall=null;
