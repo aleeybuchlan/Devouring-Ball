@@ -848,6 +848,7 @@ function updateHud(){
   $('lives').textContent=Array.from({length:Math.max(3,lives)},(_,i)=>i<lives?'●':'○').join(' ');
   $('lives').style.color=lives===3?'#7ce8ce':lives===2?'#ffd166':'#ff6688';
   if($('shellBar'))$('shellBar').innerHTML='<i class="shell '+(shellBlocks>0?'on':'')+'"></i>';
+  if($('guardTimer'))$('guardTimer').textContent=shellBlocks>0?'已就绪':shellRegenT.toFixed(1)+'秒恢复';
   if($('hpBar'))$('hpBar').innerHTML=Array.from({length:maxLives},(_,i)=>'<i class="hp-seg '+(i<lives?'on':'')+'"></i>').join('');
   const setGauge=(id,p)=>{const el=$(id);if(el)el.style.setProperty('--p',(clamp(p,0,1)*360)+'deg');};
   setGauge('levelGauge',(level%6)/6);setGauge('progressGauge',devourAcc/Math.max(1,levelNeed(level)));setGauge('energyGauge',energyCount/5);setGauge('reflectGauge',reflectCharges/5);
@@ -988,7 +989,7 @@ function start(){
   if(profile.inventory.shield>0){shieldT=6;profile.inventory.shield--;}
   if(profile.inventory.magnet>0){magnetT=10;profile.inventory.magnet--;}
   activeGrowthBoost=profile.inventory.growth>0?1.5:1;if(profile.inventory.growth>0)profile.inventory.growth--;
-  bonusLifeActive=profile.inventory.life>0;if(bonusLifeActive){lives++;profile.inventory.life--;}maxLives=lives;
+  bonusLifeActive=profile.inventory.life>0;if(bonusLifeActive){lives++;profile.inventory.life--;}maxLives=lives;maxLives=lives;
   activeLuckBoost=profile.inventory.luck>0?1.3:1;if(profile.inventory.luck>0)profile.inventory.luck--;
   saveGame();refreshMeta();
   shieldHitCooldown=shieldFlash=0;
