@@ -849,7 +849,6 @@ function updateHud(){
   $('lives').style.color=lives===3?'#7ce8ce':lives===2?'#ffd166':'#ff6688';
   if($('shellBar'))$('shellBar').innerHTML='<i class="shell '+(shellBlocks>0?'on':'')+'"></i>';
   if($('hpBar'))$('hpBar').innerHTML=Array.from({length:maxLives},(_,i)=>'<i class="hp-seg '+(i<lives?'on':'')+'"></i>').join('');
-  if($('hpText'))$('hpText').textContent+lives+'/'+maxLives;
   const setGauge=(id,p)=>{const el=$(id);if(el)el.style.setProperty('--p',(clamp(p,0,1)*360)+'deg');};
   setGauge('levelGauge',(level%6)/6);setGauge('progressGauge',devourAcc/Math.max(1,levelNeed(level)));setGauge('energyGauge',energyCount/5);setGauge('reflectGauge',reflectCharges/5);
   $('energy').textContent=bossArenaActive?'自由攻击':energyCount+'/5';
@@ -1355,7 +1354,6 @@ function update(dt){
         // 同一轮的其他子弹只播放/消失，不再重复结算伤害或消耗护盾。
         if(L.volley&&L.volley.playerResolved){L.life=0;continue;}
         if(L.volley)L.volley.playerResolved=true;
-        triggerBossBurn();
         if(reflectPulseT>0||reflectCharges>0){
           // 一次反弹护盾：把当前所有精英激光全部反弹，只消耗 1 次
           if(reflectCharges>0&&reflectPulseT<=0)reflectCharges--;
@@ -1387,10 +1385,13 @@ function update(dt){
           shieldBreakBurst(x,y);
           say('护盾挡住激光！');
         }else if(invulnT<=0){
+          triggerBossBurn();
           // 受伤
           if(upgrades.defense&&Math.random()<Math.min(.78,.20+(upgradeRanks.defense||1)*.08+runBonus.defense)){L.life=0;invulnT=.35;damageFlash=.15;say('防御进化：成功抵挡伤害！');continue;}
           if(devInvincible){L.life=0;invulnT=.18;continue;}
           if(shellBlocks>0){shellBlocks=0;shellRegenT=4.5;invulnT=.65;damageFlash=.18;playerHitFlash=.35;camShake=.55;L.life=0;shieldBreakBurst(x,y);say('格挡值吸收了激光！4.5秒后恢复');continue;}
+          // Boss 弹幕只触发灼烧反馈，不直接扣生命值。
+          L.life=0;invulnT=.55;damageFlash=.12;playerHitFlash=.28;camShake=.18;say('受到灼烧冲击！生命值未受损');continue;
           lives=Math.max(0,lives-1);runLivesLost++;
           invulnT=1.65;damageFlash=.42;playerHitFlash=.48;camShake=.95;
           const incoming=Math.hypot(L.vx,L.vy)||1;vx-=L.vx/incoming*245;vy-=L.vy/incoming*245;
