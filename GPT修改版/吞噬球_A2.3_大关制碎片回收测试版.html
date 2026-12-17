@@ -1171,7 +1171,7 @@ function update(dt){
           say('护盾挡住激光！');
         }else if(invulnT<=0){
           // 受伤
-          if(upgrades.defense&&Math.random()<Math.min(.68,.20+(upgradeRanks.defense||1)*.08)){L.life=0;invulnT=.35;damageFlash=.15;say('防御进化：成功抵挡伤害！');continue;}
+          if(upgrades.defense&&Math.random()<Math.min(.78,.20+(upgradeRanks.defense||1)*.08+runBonus.defense)){L.life=0;invulnT=.35;damageFlash=.15;say('防御进化：成功抵挡伤害！');continue;}
           lives=Math.max(0,lives-1);runLivesLost++;
           invulnT=1.65;damageFlash=.42;camShake=.4;
           L.life=0;
@@ -1269,7 +1269,7 @@ function update(dt){
             say(b.type==='elite'?'护盾挡住精英冲撞！':'护盾成功弹开敌人！');
           }
         }else if(invulnT<=0){
-          if(upgrades.defense&&Math.random()<Math.min(.68,.20+(upgradeRanks.defense||1)*.08)){L.life=0;invulnT=.35;damageFlash=.15;say('防御进化：成功抵挡伤害！');continue;}
+          if(upgrades.defense&&Math.random()<Math.min(.78,.20+(upgradeRanks.defense||1)*.08+runBonus.defense)){L.life=0;invulnT=.35;damageFlash=.15;say('防御进化：成功抵挡伤害！');continue;}
           lives=Math.max(0,lives-1);runLivesLost++;
           invulnT=1.65;damageFlash=.42;camShake=.35;
           if(lives>0)hurtBurst();
